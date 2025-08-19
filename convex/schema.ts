@@ -20,8 +20,20 @@ const filePartSchema = v.object({
   url: v.string(),
 });
 
+// Source URL part schema
+const sourceUrlPartSchema = v.object({
+  type: v.literal("source-url"),
+  url: v.string(),
+  title: v.optional(v.string()),
+  sourceId: v.string(),
+});
+
 // Union schema for parts
-export const partSchema = v.union(textPartSchema, filePartSchema);
+export const partSchema = v.union(
+  textPartSchema,
+  filePartSchema,
+  sourceUrlPartSchema,
+);
 
 export default defineSchema({
   numbers: defineTable({

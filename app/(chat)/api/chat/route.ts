@@ -2,7 +2,6 @@ import {
   streamText,
   UIMessage,
   convertToModelMessages,
-  ModelMessage,
   generateText,
 } from "ai";
 
@@ -11,6 +10,7 @@ import { fetchMutation, fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import { auth } from "@clerk/nextjs/server";
 import { Id } from "@/convex/_generated/dataModel";
+import { revalidatePath } from "next/cache";
 
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
@@ -92,15 +92,30 @@ export async function POST(req: Request) {
     },
     { token },
   );
-
   const result = streamText({
     model: google("gemini-2.5-flash-lite"),
     messages: convertToModelMessages(messages),
+    tools: {
+      // @ts-ignore
+      google_search: google.tools.googleSearch({}),
+    },
     onFinish: async (message) => {
       await fetchMutation(
         api.messages.createMessage,
         {
-          content: [{ type: "text", text: message.text }],
+          content: [
+            { type: "text", text: message.text },
+            ...(message.sources
+              ? message.sources
+                  .filter((source) => source.sourceType === "url")
+                  .map((source) => ({
+                    type: "source-url" as const,
+                    url: source.url,
+                    title: source.title!,
+                    sourceId: source.id,
+                  }))
+              : []),
+          ],
           conversationId: conversationId,
           role: "assistant",
         },
@@ -117,6 +132,7 @@ export async function POST(req: Request) {
     },
   });
 
+  revalidatePath(`/chat/${conversationId}`);
   return result.toUIMessageStreamResponse({
     sendSources: true,
     sendReasoning: true,

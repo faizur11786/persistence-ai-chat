@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        hostname: "grand-mandrill-585.convex.cloud",
+        hostname: process.env.NEXT_PUBLIC_CONVEX_URL!.replace("https://", ""),
       },
     ],
   },

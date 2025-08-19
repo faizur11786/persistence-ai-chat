@@ -117,19 +117,21 @@ export default function Chat({
               <div key={message.id}>
                 {message.role === "assistant" &&
                   (() => {
-                    const sourceCount = message.parts.filter(
+                    const sources = message.parts.filter(
                       (part) => part.type === "source-url",
-                    ).length;
-                    if (sourceCount === 0) return null;
+                    );
+                    if (sources.length === 0) return null;
                     return (
-                      <Sources>
-                        <SourcesTrigger count={sourceCount} />
+                      <Sources key={`${message.id}-sources`}>
+                        <SourcesTrigger count={sources.length} />
                         {message.parts.map((part, i) => {
                           switch (part.type) {
                             case "source-url":
                               return (
                                 <>
-                                  <SourcesContent key={`${message.id}-${i}`}>
+                                  <SourcesContent
+                                    key={`${message.id}-sources-${i}`}
+                                  >
                                     <Source
                                       key={`${message.id}-${i}`}
                                       href={part.url}
