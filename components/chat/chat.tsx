@@ -52,7 +52,8 @@ export default function Chat({
   const [input, setInput] = useState("");
   const conversationId = params.id as Id<"conversations"> | null;
 
-  const createConversation = useMutation(api.messages.createConversation);
+  const upsertConversation = useMutation(api.conversations.upsertConversation);
+
   const { messages, sendMessage, status, error } = useChat({
     messages: initialMessages,
   });
@@ -66,11 +67,10 @@ export default function Chat({
     e.preventDefault();
 
     if (isWelcome) {
-      const conversationData = await createConversation({
-        title: "New Conversation",
+      const conversationData = await upsertConversation({
+        title: "Untitled",
       });
       if (conversationData) {
-        // setConversationId(conversationData);
         setMessage({
           text: input,
           files: files,
@@ -105,93 +105,95 @@ export default function Chat({
 
   return (
     <>
-      <Conversation className="h-full">
-        <ConversationContent>
-          {error && (
-            <div className="text-red-500 mb-4">
-              An error occurred: {error.message}
-            </div>
-          )}
-          {messages.map((message) => (
-            <div key={message.id}>
-              {message.role === "assistant" &&
-                (() => {
-                  const sourceCount = message.parts.filter(
-                    (part) => part.type === "source-url",
-                  ).length;
-                  if (sourceCount === 0) return null;
-                  return (
-                    <Sources>
-                      <SourcesTrigger count={sourceCount} />
-                      {message.parts.map((part, i) => {
-                        switch (part.type) {
-                          case "source-url":
-                            return (
-                              <>
-                                <SourcesContent key={`${message.id}-${i}`}>
-                                  <Source
-                                    key={`${message.id}-${i}`}
-                                    href={part.url}
-                                    title={part.url}
-                                  />
-                                </SourcesContent>
-                              </>
-                            );
-                        }
-                      })}
-                    </Sources>
-                  );
-                })()}
-              <Message from={message.role} key={message.id}>
-                <MessageContent>
-                  {message.parts.map((part, i) => {
-                    switch (part.type) {
-                      case "text":
-                        return (
-                          <Response key={`${message.id}-${i}`}>
-                            {part.text}
-                          </Response>
-                        );
-                      case "file":
-                        if (part.mediaType?.startsWith("image/")) {
+      {conversationId ? (
+        <Conversation className="h-full">
+          <ConversationContent className="mx-auto max-w-2xl w-full">
+            {error && (
+              <div className="text-red-500 mb-4">
+                An error occurred: {error.message}
+              </div>
+            )}
+            {messages.map((message) => (
+              <div key={message.id}>
+                {message.role === "assistant" &&
+                  (() => {
+                    const sourceCount = message.parts.filter(
+                      (part) => part.type === "source-url",
+                    ).length;
+                    if (sourceCount === 0) return null;
+                    return (
+                      <Sources>
+                        <SourcesTrigger count={sourceCount} />
+                        {message.parts.map((part, i) => {
+                          switch (part.type) {
+                            case "source-url":
+                              return (
+                                <>
+                                  <SourcesContent key={`${message.id}-${i}`}>
+                                    <Source
+                                      key={`${message.id}-${i}`}
+                                      href={part.url}
+                                      title={part.url}
+                                    />
+                                  </SourcesContent>
+                                </>
+                              );
+                          }
+                        })}
+                      </Sources>
+                    );
+                  })()}
+                <Message from={message.role} key={message.id}>
+                  <MessageContent>
+                    {message.parts.map((part, i) => {
+                      switch (part.type) {
+                        case "text":
                           return (
-                            <Image
-                              key={`${message.id}-${i}`}
-                              src={part.url}
-                              alt={part.filename ?? `attachment-${i}`}
-                              width={250}
-                              height={250}
-                              className="mb-3 rounded-lg"
-                            />
+                            <Response key={`${message.id}-${i}`}>
+                              {part.text}
+                            </Response>
                           );
-                        }
-                        return;
-                      case "reasoning":
-                        return (
-                          <Reasoning
-                            key={`${message.id}-${i}`}
-                            className="w-full"
-                            isStreaming={status === "streaming"}
-                          >
-                            <ReasoningTrigger />
-                            <ReasoningContent>{part.text}</ReasoningContent>
-                          </Reasoning>
-                        );
-                      default:
-                        return null;
-                    }
-                  })}
-                </MessageContent>
-              </Message>
-            </div>
-          ))}
-          {status === "submitted" && <Loader />}
-        </ConversationContent>
-        <ConversationScrollButton />
-      </Conversation>
+                        case "file":
+                          if (part.mediaType?.startsWith("image/")) {
+                            return (
+                              <Image
+                                key={`${message.id}-${i}`}
+                                src={part.url}
+                                alt={part.filename ?? `attachment-${i}`}
+                                width={250}
+                                height={250}
+                                className="mb-3 rounded-lg"
+                              />
+                            );
+                          }
+                          return;
+                        case "reasoning":
+                          return (
+                            <Reasoning
+                              key={`${message.id}-${i}`}
+                              className="w-full"
+                              isStreaming={status === "streaming"}
+                            >
+                              <ReasoningTrigger />
+                              <ReasoningContent>{part.text}</ReasoningContent>
+                            </Reasoning>
+                          );
+                        default:
+                          return null;
+                      }
+                    })}
+                  </MessageContent>
+                </Message>
+              </div>
+            ))}
+            {status === "submitted" && <Loader />}
+          </ConversationContent>
+          <ConversationScrollButton />
+        </Conversation>
+      ) : null}
 
       <div className="mx-auto max-w-2xl w-full">
-        <PromptInput onSubmit={handleSubmit} className="mt-4">
+        <PromptInput onSubmit={handleSubmit}>
           <PromptInputTextarea
             onChange={(e) => setInput(e.target.value)}
             value={input}

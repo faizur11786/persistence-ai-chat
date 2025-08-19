@@ -25,12 +25,12 @@ const ChatContainer: FC<Props> = async ({ conversationId, isWelcome }) => {
   }
 
   return (
-    <div>
-      {isWelcome && (
+    <>
+      {/* {isWelcome && (
         <div>
           <p>Welcome to trade Lens</p>
         </div>
-      )}
+      )} */}
 
       <Chat
         isWelcome={isWelcome}
@@ -41,7 +41,7 @@ const ChatContainer: FC<Props> = async ({ conversationId, isWelcome }) => {
             : undefined
         }
       />
-    </div>
+    </>
   );
 };
 

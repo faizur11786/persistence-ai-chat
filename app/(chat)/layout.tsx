@@ -34,7 +34,7 @@ export default function ChatLayout({
       <SidebarInset>
         <div className="flex flex-col h-[calc(100svh-1rem)] @container overflow-hidden">
           <div className="w-full mx-auto flex flex-col h-full ">
-            <header className="sticky top-0 z-50 flex flex-wrap px-4 md:px-4 lg:px-4 rounded-t-3xl gap-3 min-h-20 py-4 shrink-0 items-center transition-all ease-linear border-b ">
+            <header className="sticky top-0 z-50 flex flex-wrap px-4  rounded-t-3xl gap-3 py-2 shrink-0 items-center transition-all ease-linear border-b ">
               {/* Left side */}
               <div className="flex flex-1 items-center gap-2">
                 <SidebarTrigger className="-ms-1" />
@@ -46,7 +46,7 @@ export default function ChatLayout({
                   <Breadcrumb>
                     <BreadcrumbList>
                       <BreadcrumbItem className="hidden md:block">
-                        <BreadcrumbLink href="#">Chat</BreadcrumbLink>
+                        <BreadcrumbLink href="/chat">Chat</BreadcrumbLink>
                       </BreadcrumbItem>
                       <BreadcrumbSeparator className="hidden md:block" />
                       <BreadcrumbItem>

@@ -1,4 +1,10 @@
-import { streamText, UIMessage, convertToModelMessages } from "ai";
+import {
+  streamText,
+  UIMessage,
+  convertToModelMessages,
+  ModelMessage,
+  generateText,
+} from "ai";
 
 import { google } from "@ai-sdk/google";
 import { fetchMutation, fetchQuery } from "convex/nextjs";
@@ -23,7 +29,6 @@ export async function POST(req: Request) {
   } = await req.json();
 
   if (!conversationId || !token) {
-    console.log({ conversationId, token });
     return new Response("Invalid request", { status: 400 });
   }
 
@@ -77,12 +82,9 @@ export async function POST(req: Request) {
   await fetchMutation(
     api.messages.createMessage,
     {
-      parts: [
+      content: [
         ...attachments,
-        {
-          type: "text",
-          text: lastTextInput?.text || "",
-        },
+        { type: "text", text: lastTextInput?.text || "" },
       ],
       conversationId: conversationId,
       attachments: attachmentIds,
@@ -98,12 +100,20 @@ export async function POST(req: Request) {
       await fetchMutation(
         api.messages.createMessage,
         {
-          parts: [{ type: "text", text: message.text }],
+          content: [{ type: "text", text: message.text }],
           conversationId: conversationId,
           role: "assistant",
         },
         { token },
       );
+
+      const conversation = await fetchQuery(
+        api.conversations.getConversationById,
+        { id: conversationId },
+        { token },
+      );
+      if (conversation?.title.toLowerCase() !== "untitled") return;
+      conversationTitleGenerator(messages, conversationId, token);
     },
   });
 
@@ -112,3 +122,25 @@ export async function POST(req: Request) {
     sendReasoning: true,
   });
 }
+
+const conversationTitleGenerator = async (
+  messages: UIMessage[],
+  conversationId: Id<"conversations">,
+  token: string,
+) => {
+  const { text: data } = await generateText({
+    model: google("gemini-2.5-flash-lite"),
+    messages: convertToModelMessages(messages),
+    system:
+      "Your task is to generate a concise and descriptive title for a conversation based on the messages exchanged. The title should capture the main topic or theme of the conversation in a few words.",
+    maxOutputTokens: 10,
+    onStepFinish: (step) => {
+      fetchMutation(
+        api.conversations.upsertConversation,
+        { title: step.text, conversationId: conversationId },
+        { token },
+      );
+    },
+  });
+  return data;
+};

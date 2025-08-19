@@ -53,7 +53,7 @@ export const createConversation = mutation({
 export const createMessage = mutation({
   args: {
     conversationId: v.id("conversations"),
-    parts: v.array(partSchema),
+    content: v.array(partSchema),
     role: v.union(v.literal("user"), v.literal("assistant")),
     attachments: v.optional(v.array(v.id("_storage"))),
   },
@@ -78,20 +78,20 @@ export const getMessagesByConversationId = query({
       return null;
     }
 
-    const conversation = await ctx.db
-      .query("conversations")
-      .withIndex("by_id", (q) => q.eq("_id", args.conversationId!))
-      .unique();
+    // const conversation = await ctx.db
+    //   .query("conversations")
+    //   .withIndex("by_id", (q) => q.eq("_id", args.conversationId!))
+    //   .unique();
 
-    if (!conversation) {
-      return [];
-    }
+    // if (!conversation) {
+    //   return [];
+    // }
 
     // Then, get all messages for that conversation
     const messages = await ctx.db
       .query("massages") // Note: This is spelled "massages" in the schema
       .withIndex("byConversationId", (q) =>
-        q.eq("conversationId", conversation._id),
+        q.eq("conversationId", args.conversationId!),
       )
       .collect();
 
@@ -101,7 +101,7 @@ export const getMessagesByConversationId = query({
       return messages.map((msg) => ({
         id: msg._id.toString(),
         role: msg.role,
-        parts: msg.parts,
+        parts: msg.content,
       }));
     }
 
@@ -119,6 +119,7 @@ export const getConversationsByUserId = query({
     const conversations = await ctx.db
       .query("conversations")
       .withIndex("byUser", (q) => q.eq("user", user._id))
+      .order("desc")
       .collect();
 
     return conversations;

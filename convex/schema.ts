@@ -54,24 +54,12 @@ export default defineSchema({
     .index("byUser", ["user"])
     .index("byTitle", ["title"]),
 
-  // attachments: defineTable({
-  //   user: v.optional(v.id("users")),
-  //   filename: v.string(),
-  //   size: v.number(),
-  //   mediaType: v.optional(v.string()),
-  //   url: v.optional(v.string()),
-  //   storageId: v.id("_storage"),
-  // })
-  //   .index("byStorageId", ["storageId"])
-  //   .index("byUser", ["user"]),
-
   massages: defineTable({
     user: v.optional(v.id("users")),
     conversationId: v.id("conversations"),
     role: v.union(v.literal("user"), v.literal("assistant")),
-    parts: v.array(partSchema),
+    content: v.array(partSchema), // Same type/schema of ModelMessage[] from "ai"
     attachments: v.optional(v.array(v.id("_storage"))),
-
     reasoning: v.optional(v.string()),
     provider: v.optional(v.string()),
     model: v.optional(v.string()),
