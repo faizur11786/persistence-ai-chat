@@ -27,11 +27,12 @@ import { Authenticated } from "convex/react";
 import { useState } from "react";
 import { Loader2Icon } from "lucide-react";
 
-export function NavUser({}: {}) {
+export function NavUser() {
   const [isloading, setIsLoading] = useState(false);
   const { isMobile } = useSidebar();
   const { user } = useUser();
   const { signOut } = useAuth();
+
   return (
     <Authenticated>
       <SidebarMenu>
@@ -44,7 +45,10 @@ export function NavUser({}: {}) {
               >
                 <Avatar className="in-data-[state=expanded]:size-6 transition-[width,height] duration-200 ease-in-out">
                   {user?.imageUrl && (
-                    <AvatarImage src={user.imageUrl} alt={user?.firstName!} />
+                    <AvatarImage
+                      src={user.imageUrl}
+                      alt={user?.firstName || "user-profile"}
+                    />
                   )}
                   <AvatarFallback>{user?.firstName?.charAt(0)}</AvatarFallback>
                 </Avatar>

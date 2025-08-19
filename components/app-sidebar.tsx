@@ -17,6 +17,8 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { MessageCircle } from "lucide-react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 
 // This is sample data.
 const data = {
@@ -31,8 +33,8 @@ const data = {
       title: "General",
       items: [
         {
-          title: "Chat",
-          url: "/",
+          title: "New Chat",
+          url: "/chat",
           icon: MessageCircle,
           isActive: true,
         },
@@ -80,8 +82,9 @@ function SidebarLogo() {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const conversations = useQuery(api.messages.getConversationsByUserId);
   return (
-    <Sidebar collapsible="offcanvas" variant="floating" {...props}>
+    <Sidebar collapsible="offcanvas" variant="inset" {...props}>
       <SidebarHeader className="h-16 max-md:mt-2 mb-2 justify-center">
         <SidebarLogo />
       </SidebarHeader>
@@ -101,7 +104,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       tooltip={item.title}
                       isActive={item.isActive}
                     >
-                      <a href={item.url}>
+                      <Link href={item.url}>
                         {item.icon && (
                           <item.icon
                             className="text-muted-foreground/65 group-data-[active=true]/menu-button:text-primary"
@@ -110,7 +113,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                           />
                         )}
                         <span>{item.title}</span>
-                      </a>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -118,6 +121,30 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
+        {conversations?.length && (
+          <SidebarGroup>
+            <SidebarGroupLabel className="uppercase text-muted-foreground/65">
+              Conversations
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {conversations.map((conversation) => (
+                  <SidebarMenuItem key={conversation._id}>
+                    <SidebarMenuButton
+                      asChild
+                      className="group/menu-button group-data-[collapsible=icon]:px-[5px]! font-medium gap-3 h-9 [&>svg]:size-auto"
+                      tooltip={conversation.title}
+                    >
+                      <Link href={`/chat/${conversation._id}`}>
+                        <span>{conversation.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

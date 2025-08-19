@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { query, mutation, action } from "./_generated/server";
 import { api } from "./_generated/api";
 import { randomUUID } from "crypto";
+import { getCurrentUserOrThrow } from "./users";
 
 // Write your Convex functions in any file inside this directory (`convex`).
 // See https://docs.convex.dev/functions for more.
@@ -41,6 +42,9 @@ export const addNumber = mutation({
     //// Insert or modify documents in the database here.
     //// Mutations can also read from the database like queries.
     //// See https://docs.convex.dev/database/writing-data.
+
+    const user = await getCurrentUserOrThrow(ctx);
+    console.log("Current user:", user);
 
     const id = await ctx.db.insert("numbers", {
       value: args.value,

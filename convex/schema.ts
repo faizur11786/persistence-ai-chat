@@ -1,64 +1,97 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { v4 as uuidv4 } from "uuid";
 
 // The schema is entirely optional.
 // You can delete this file (schema.ts) and the
 // app will continue to work.
 // The schema provides more precise TypeScript types.
 
-// Document Id should be a UUID
+// Text part schema
+const textPartSchema = v.object({
+  type: v.literal("text"),
+  text: v.string(),
+});
+
+// File part schema
+const filePartSchema = v.object({
+  type: v.literal("file"),
+  mediaType: v.string(),
+  name: v.string(),
+  url: v.string(),
+});
+
+// Union schema for parts
+export const partSchema = v.union(textPartSchema, filePartSchema);
+
 export default defineSchema({
   numbers: defineTable({
     value: v.number(),
   }),
   users: defineTable({
     name: v.string(),
-    clerkId: v.string(), // Clerk User ID for linking
+    clerkId: v.string(),
     email: v.optional(v.string()),
-    username: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
   }).index("byClerkId", ["clerkId"]),
 
   conversations: defineTable({
-    uuid: v.string(),
+    user: v.optional(v.id("users")),
     title: v.string(),
-    user: v.id("users"),
-    createdAt: v.number(),
-    massages: v.array(v.id("messages")),
-
+    branchedFromConvoId: v.optional(v.id("conversations")),
+    isPublic: v.optional(v.boolean()),
+    isPinned: v.optional(v.boolean()),
+    isGenerating: v.optional(v.boolean()),
+    updatedAt: v.optional(v.number()),
     usage: v.optional(
       v.object({
         completionTokens: v.number(),
         promptTokens: v.number(),
         totalTokens: v.number(),
+        costUSD: v.optional(v.number()),
       }),
     ),
   })
-    .index("uuid", ["uuid"])
     .index("byUser", ["user"])
     .index("byTitle", ["title"]),
 
+  // attachments: defineTable({
+  //   user: v.optional(v.id("users")),
+  //   filename: v.string(),
+  //   size: v.number(),
+  //   mediaType: v.optional(v.string()),
+  //   url: v.optional(v.string()),
+  //   storageId: v.id("_storage"),
+  // })
+  //   .index("byStorageId", ["storageId"])
+  //   .index("byUser", ["user"]),
+
   massages: defineTable({
-    uuid: v.string(),
-    user: v.id("users"),
-    conversation: v.id("conversations"),
+    user: v.optional(v.id("users")),
+    conversationId: v.id("conversations"),
     role: v.union(v.literal("user"), v.literal("assistant")),
-    content: v.string(),
-    responseId: v.optional(v.string()),
+    parts: v.array(partSchema),
+    attachments: v.optional(v.array(v.id("_storage"))),
+
+    reasoning: v.optional(v.string()),
     provider: v.optional(v.string()),
     model: v.optional(v.string()),
-    reasoningContent: v.optional(v.string()),
-    createdAt: v.number(),
+
+    // reasoningContent: v.optional(v.string()),
+    // responseId: v.optional(v.string()),
+    // isWebSearch: v.optional(v.boolean()),
+    // reasoningEffort: v.optional(
+    //   v.union(v.literal("low"), v.literal("medium"), v.literal("high")),
+    // ),
+
     usage: v.optional(
       v.object({
         completionTokens: v.number(),
         promptTokens: v.number(),
         totalTokens: v.number(),
+        costUSD: v.optional(v.number()),
       }),
     ),
   })
-    .index("uuid", ["uuid"])
     .index("byUser", ["user"])
-    .index("byConversation", ["conversation"]),
+    .index("byConversationId", ["conversationId"]),
 });
