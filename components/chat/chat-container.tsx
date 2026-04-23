@@ -14,6 +14,7 @@ type Props = {
 
 const ChatContainer: FC<Props> = async ({ conversationId, isWelcome }) => {
   const token = await getAuthToken();
+
   const data = await preloadQuery(
     api.messages.getMessagesByConversationId,
     { conversationId },

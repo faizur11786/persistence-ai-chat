@@ -95,9 +95,7 @@ export default function Chat({
     if (!isWelcome && message && message.isWelcome) {
       sendMessage(
         { text: message.text, files: message.files },
-        {
-          body: { conversationId: message.conversationId },
-        },
+        { body: { conversationId: message.conversationId } },
       );
       clearMessage();
     }
@@ -122,7 +120,7 @@ export default function Chat({
                     );
                     if (sources.length === 0) return null;
                     return (
-                      <Sources key={`${message.id}-sources`}>
+                      <Sources key={`${message.id}-sources`} className="mb-0">
                         <SourcesTrigger count={sources.length} />
                         {message.parts.map((part, i) => {
                           switch (part.type) {
